@@ -104,10 +104,19 @@ async function webhook(request, env) {
  if (String(d.data?.id) !== id || !/^\d+$/.test(id || '')) fail(400, 'Identificador inválido.');
  await applyPayment(env, await mp(env, `/v1/payments/${encodeURIComponent(id)}`)); return json({ received: true });
 }
+function eventInvite(env, order) {
+ if (order.status !== 'paid' || !env.EVENT_WHATSAPP_INVITES) return null;
+ try {
+  const invite = JSON.parse(env.EVENT_WHATSAPP_INVITES)?.[order.event_id];
+  return typeof invite === 'string' && /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+$/.test(invite) ? invite : null;
+ } catch {
+  return null;
+ }
+}
 async function orderPage(request, env, url) {
  assertDB(env); const match = url.pathname.match(/^\/api\/orders\/([\w-]+)(?:\/qr\/([\w-]+))?$/); if (!match) fail(404, 'Pedido não encontrado.');
  const token = request.headers.get('Authorization')?.replace(/^Bearer /, '') || '';
- const o = await env.DB.prepare('SELECT o.*,l.name AS lot_name,e.title,e.starts_at,e.city,e.venue FROM orders o JOIN lots l ON l.id=o.lot_id JOIN events e ON e.id=l.event_id WHERE o.id=? AND o.access_token=?').bind(match[1], token).first();
+ const o = await env.DB.prepare('SELECT o.*,l.event_id,l.name AS lot_name,e.title,e.starts_at,e.city,e.venue FROM orders o JOIN lots l ON l.id=o.lot_id JOIN events e ON e.id=l.event_id WHERE o.id=? AND o.access_token=?').bind(match[1], token).first();
  if (!o) fail(404, 'Pedido não encontrado.');
  const { results: tickets } = await env.DB.prepare('SELECT code,ordinal,checked_in_at FROM tickets WHERE order_id=? ORDER BY ordinal').bind(o.id).all();
  if (match[2]) {
@@ -118,7 +127,7 @@ async function orderPage(request, env, url) {
   else{const {default:qrcode}=await import('qrcode-generator');const qr=qrcode(0,'M');qr.addData(content);qr.make();svg=qr.createSvgTag({cellSize:5,margin:4,scalable:true});}
   return new Response(svg, { headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' } });
  }
- return json({ id: o.id, status: o.status, title: o.title, starts_at: o.starts_at, city: o.city, venue: o.venue, lot_name: o.lot_name, quantity: o.quantity, amount_cents: o.amount_cents, buyer_name: o.buyer_name, tickets: o.status === 'paid' ? tickets : [] });
+ return json({ id: o.id, status: o.status, title: o.title, starts_at: o.starts_at, city: o.city, venue: o.venue, lot_name: o.lot_name, quantity: o.quantity, amount_cents: o.amount_cents, buyer_name: o.buyer_name, whatsapp_invite: eventInvite(env, o), tickets: o.status === 'paid' ? tickets : [] });
 }
 async function adminAPI(request, env, url) {
  if (request.method === 'POST') checkOrigin(request);

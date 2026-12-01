@@ -10,6 +10,12 @@ async function load(){
   const r=await fetch(`/api/orders/${encodeURIComponent(id)}`,{headers:{Authorization:`Bearer ${token}`}});const d=await r.json();if(!r.ok)throw new Error(d.error);
   $('#order-status').textContent=labels[d.status]||d.status;
   const info=$('#order-info');info.hidden=false;info.replaceChildren();add(info,'h2',d.title);add(info,'p',`${d.buyer_name} · ${d.quantity} ingresso(s) · Lote ${d.lot_name}`);add(info,'p',`${new Intl.DateTimeFormat('pt-BR',{dateStyle:'long',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(d.starts_at))} · ${d.city}`);add(info,'p',d.venue);add(info,'strong',new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(d.amount_cents/100));
+  if(d.status==='paid' && d.whatsapp_invite){
+   add(info,'p','O local será divulgado no grupo oficial do evento.');
+   const link=add(info,'a','Entrar no grupo do WhatsApp');
+   link.className='button dark';link.href=d.whatsapp_invite;
+   link.target='_blank';link.rel='noopener noreferrer';
+  }
   const list=$('#order-tickets');list.replaceChildren();blobUrls.forEach(u=>URL.revokeObjectURL(u));blobUrls=[];
   for(const ticket of d.tickets){
    const card=document.createElement('article');card.className='panel ticket';

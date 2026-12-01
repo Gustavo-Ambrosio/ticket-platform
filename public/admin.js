@@ -25,3 +25,19 @@ $('#event-form').onsubmit=async e=>{e.preventDefault();const button=e.target.que
 $('#ticket-code').value=location.hash.slice(1);
 $('#checkin').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;try{let code=$('#ticket-code').value.trim();if(code.includes('#'))code=code.split('#').pop();const d=await api('checkin',{code});$('#checkin-result').textContent=`Entrada confirmada: ${d.name} · ${d.event} · ingresso ${d.ordinal}.`;$('#checkin-result').className='status';e.target.reset();history.replaceState(null,'',location.pathname);}catch(err){$('#checkin-result').textContent=err.message;$('#checkin-result').className='error';}finally{button.disabled=false;}};
 overview();
+
+$('#test-checkout').onsubmit=async event=>{
+ event.preventDefault();
+ const form=event.currentTarget, button=form.querySelector('button'), status=$('#test-checkout-status');
+ $('#test-checkout-links').hidden=true;
+ button.disabled=true;
+ status.textContent='Criando pedido no Mercado Pago…';
+ try{
+  const order=await api('test-checkout',{lotId:'raiz',quantity:1,name:'Comprador de teste',email:form.elements.email.value});
+  $('#test-order-link').href=order.order_url;
+  $('#test-pay-link').href=order.checkout_url;
+  $('#test-checkout-links').hidden=false;
+  status.textContent='Pedido criado. Abra o checkout e use o cartão de teste.';
+ }catch(error){status.textContent=error.message;}
+ finally{button.disabled=false;}
+};

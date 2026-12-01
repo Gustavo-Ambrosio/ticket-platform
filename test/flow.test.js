@@ -35,3 +35,23 @@ test('evento demonstrativo nunca permite pagamento mesmo com vendas ativadas',as
  const env={DB:database(),SALES_ENABLED:'true',MP_ACCESS_TOKEN:'x',MP_WEBHOOK_SECRET:'x',SESSION_SECRET:'x'};
  const r=await worker.fetch(new Request('https://test.example/api/checkout',{method:'POST',headers:{Origin:'https://test.example'},body:JSON.stringify({lotId:'raiz',quantity:1,name:'Pessoa Teste',email:'teste@example.com'})}),env);assert.equal(r.status,403);env.DB.sqlite.close();
 });
+
+test('checkout privado exige login e mantém o público fechado',async()=>{
+ const DB=database();
+ const env={DB,MP_ENV:'test',SALES_ENABLED:'false',ADMIN_PASSWORD:'test-password',SESSION_SECRET:'test-secret',MP_ACCESS_TOKEN:'test-token',MP_WEBHOOK_SECRET:'test-webhook'};
+ const origin='https://test.example';
+ const post=(path,data,headers={})=>new Request(origin+path,{method:'POST',headers:{Origin:origin,...headers},body:JSON.stringify(data)});
+ const input={lotId:'raiz',quantity:1,name:'Pessoa Teste',email:'teste@example.com'};
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async()=>Response.json({id:'ORDTST1234',checkout_url:'https://www.mercadopago.com.br/checkout/test'});
+ try{
+  assert.equal((await worker.fetch(post('/api/checkout',input),env)).status,503);
+  assert.equal((await worker.fetch(post('/api/admin/test-checkout',input),env)).status,401);
+  const login=await worker.fetch(post('/api/admin/login',{password:env.ADMIN_PASSWORD}),env);
+  const Cookie=login.headers.get('Set-Cookie').split(';')[0];
+  assert.equal((await worker.fetch(post('/api/admin/test-checkout',input,{Cookie}),{...env,MP_ENV:'production'})).status,409);
+  const result=await worker.fetch(post('/api/admin/test-checkout',input,{Cookie}),env);
+  assert.equal(result.status,201);
+  assert.equal((await result.json()).checkout_url,'https://www.mercadopago.com.br/checkout/test');
+ }finally{globalThis.fetch=originalFetch;DB.sqlite.close();}
+});

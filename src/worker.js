@@ -54,13 +54,13 @@ async function events(env) {
  }
  return json({ events: rows, sales_enabled: env.SALES_ENABLED === 'true' && Boolean(env.MP_ACCESS_TOKEN && env.MP_WEBHOOK_SECRET) });
 }
-async function checkout(request, env) {
+async function checkout(request, env, adminTest = false) {
  checkOrigin(request); assertDB(env);
- if (env.SALES_ENABLED !== 'true' || !env.MP_ACCESS_TOKEN || !env.MP_WEBHOOK_SECRET || !env.SESSION_SECRET) fail(503, 'As vendas ainda não estão abertas.');
+ if ((!adminTest && env.SALES_ENABLED !== 'true') || !env.MP_ACCESS_TOKEN || !env.MP_WEBHOOK_SECRET || !env.SESSION_SECRET) fail(503, 'As vendas ainda não estão abertas.');
  await rateLimit(request,env,'checkout',10);
  const d = validateBuyer(await body(request));
  const lot = await env.DB.prepare('SELECT l.*,e.title,e.demo,e.published FROM lots l JOIN events e ON e.id=l.event_id WHERE l.id=?').bind(d.lotId).first();
- if (!lot || !lot.enabled || !lot.published) fail(400, 'Este lote não está disponível.'); if (lot.demo) fail(403, 'Eventos demonstrativos não aceitam pagamentos.');
+ if (!lot || !lot.enabled || !lot.published) fail(400, 'Este lote não está disponível.'); if (Boolean(lot.demo) !== adminTest) fail(403, 'Este lote não está disponível neste modo.');
  const id = crypto.randomUUID(), token = crypto.randomUUID() + crypto.randomUUID();
  // Reserva e regra de lote são verificadas atomicamente pelo trigger no banco.
  try { await env.DB.prepare('INSERT INTO orders(id,access_token,lot_id,quantity,amount_cents,buyer_name,buyer_email) VALUES (?,?,?,?,?,?,?)').bind(id, token, lot.id, d.quantity, lot.price_cents * d.quantity, d.name, d.email).run(); }
@@ -75,6 +75,7 @@ async function checkout(request, env) {
    items: [{ title: `${lot.title} · Lote ${lot.name}`, quantity: d.quantity, unit_price: (lot.price_cents / 100).toFixed(2) }],
    config: { online }
   }) });
+  if (adminTest && !/^ORDTST/i.test(p.id || '')) fail(502, 'O Mercado Pago não retornou uma Order de teste. Confira o token da aba Teste.');
   if (!/^ORD[A-Z0-9]+$/i.test(p.id || '')) fail(502, 'Pedido de pagamento inválido.');
   await env.DB.prepare('UPDATE orders SET mp_order_id=? WHERE id=?').bind(p.id, id).run();
   const checkoutUrl = p.checkout_url;
@@ -165,6 +166,10 @@ async function adminAPI(request, env, url) {
   return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Set-Cookie': cookie(`${value}.${await hmac(env.SESSION_SECRET, value)}`, request) } });
  }
  await admin(request, env); assertDB(env);
+ if (url.pathname === '/api/admin/test-checkout' && request.method === 'POST') {
+  if (env.MP_ENV !== 'test' || env.SALES_ENABLED !== 'false') fail(409, 'O teste exige MP_ENV=test e vendas públicas desativadas.');
+  return checkout(request, env, true);
+ }
  if (url.pathname === '/api/admin/logout' && request.method==='POST') return new Response('{}', { headers: { 'Set-Cookie': cookie('', request, 0), 'Content-Type': 'application/json','Cache-Control':'no-store' } });
  if (url.pathname === '/api/admin/overview' && request.method === 'GET') {
   const { results: orders } = await env.DB.prepare('SELECT o.id,o.buyer_name,o.buyer_email,o.quantity,o.amount_cents,o.status,o.created_at,l.name AS lot_name FROM orders o JOIN lots l ON l.id=o.lot_id ORDER BY o.created_at DESC LIMIT 100').all();

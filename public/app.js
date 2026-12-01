@@ -40,8 +40,8 @@ $('#checkout-form').onsubmit=async e=>{
  }catch(err){$('#checkout-error').textContent=err.message;}finally{b.disabled=false;}
 };
 document.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>{$('#large-photo').src=photos[Number(b.dataset.photo)];$('#photo-dialog').showModal();});
-$('#previous-photo').onclick=()=>$('#gallery').scrollBy({left:-$('#gallery').clientWidth*.85,behavior:'smooth'});
-$('#next-photo').onclick=()=>$('#gallery').scrollBy({left:$('#gallery').clientWidth*.85,behavior:'smooth'});
+if($('#previous-photo'))$('#previous-photo').onclick=()=>$('#gallery').scrollBy({left:-$('#gallery').clientWidth*.85,behavior:'smooth'});
+if($('#next-photo'))$('#next-photo').onclick=()=>$('#gallery').scrollBy({left:$('#gallery').clientWidth*.85,behavior:'smooth'});
 async function init(){
  try{
   const r=await fetch('/api/events');if(!r.ok)throw new Error('Eventos indisponíveis. Tente novamente em instantes.');

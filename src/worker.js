@@ -67,20 +67,22 @@ async function checkout(request, env) {
  catch (err) { if (/SOLD_OUT|LOT_UNAVAILABLE|EARLIER_LOT|PRICE_CHANGED/.test(err.message)) fail(409, 'A disponibilidade mudou. Atualize a página e escolha o lote disponível.'); throw err; }
  const origin = env.APP_URL || new URL(request.url).origin, orderUrl = `${origin}/pedido.html#${id}/${token}`;
  try {
-  const p = await mp(env, '/checkout/preferences', { method: 'POST', headers: { 'X-Idempotency-Key': id }, body: JSON.stringify({
-   items: [{ id: lot.id, title: `${lot.title} · Lote ${lot.name}`, quantity: d.quantity, currency_id: 'BRL', unit_price: lot.price_cents / 100 }],
-   payer: { name: d.name, email: d.email }, external_reference: id, notification_url: `${origin}/api/webhooks/mercadopago`,
-   back_urls: { success: orderUrl, pending: orderUrl, failure: orderUrl }, ...(origin.startsWith('https:')?{auto_return:'approved'}:{}),
-   expires: true, expiration_date_from: new Date().toISOString(), expiration_date_to: new Date(Date.now() + 30 * 60000).toISOString(),
-   payment_methods: { excluded_payment_types: [{ id: 'ticket' }] }, statement_descriptor: 'GREEN CULTURE'
+  const online = { success_url: orderUrl, pending_url: orderUrl, failure_url: orderUrl, auto_return: 'approved' };
+  const p = await mp(env, '/v1/orders', { method: 'POST', headers: { 'X-Idempotency-Key': id }, body: JSON.stringify({
+   type: 'online', processing_mode: 'manual', expiration_time: 'PT30M',
+   total_amount: (lot.price_cents * d.quantity / 100).toFixed(2),
+   external_reference: id, payer: { email: d.email },
+   items: [{ title: `${lot.title} · Lote ${lot.name}`, quantity: d.quantity, unit_price: (lot.price_cents / 100).toFixed(2) }],
+   config: { online }
   }) });
-  await env.DB.prepare('UPDATE orders SET preference_id=? WHERE id=?').bind(p.id, id).run();
-  const checkoutUrl = env.MP_ENV === 'production' ? p.init_point : p.sandbox_init_point;
-  if (!checkoutUrl) fail(502, 'Não foi possível abrir o pagamento.');
+  if (!/^ORD[A-Z0-9]+$/i.test(p.id || '')) fail(502, 'Pedido de pagamento inválido.');
+  await env.DB.prepare('UPDATE orders SET mp_order_id=? WHERE id=?').bind(p.id, id).run();
+  const checkoutUrl = p.checkout_url;
+  if (!/^https:\/\/www\.mercadopago\.com\.br\//.test(checkoutUrl || '')) fail(502, 'Não foi possível abrir o pagamento.');
   return json({ order_id: id, order_url: orderUrl, checkout_url: checkoutUrl }, 201);
  } catch (err) {
   // Falha de rede pode ocorrer depois de criar a preferência; nunca liberar estoque às cegas.
-  console.error('Preference requires reconciliation', id); throw err;
+  console.error('Orders checkout requires reconciliation', id); throw err;
  }
 }
 export function validatePayment(order, p, env) {
@@ -88,7 +90,7 @@ export function validatePayment(order, p, env) {
 }
 async function applyPayment(env, p) {
  const order = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(p.external_reference || '').first();
- if (!order || !validatePayment(order, p, env)) fail(400, 'Pagamento não corresponde ao pedido.');
+ if (!order || order.mp_order_id || !validatePayment(order, p, env)) fail(400, 'Pagamento não corresponde ao pedido.');
  if (order.payment_id && order.payment_id !== String(p.id)) fail(409, 'Pedido já vinculado a outro pagamento.');
  if (p.status === 'approved') {
   const statements = [env.DB.prepare("UPDATE orders SET status='paid',payment_id=? WHERE id=? AND status IN ('pending','paid')").bind(String(p.id), order.id)];
@@ -97,10 +99,34 @@ async function applyPayment(env, p) {
  } else if (['refunded', 'charged_back'].includes(p.status)) await env.DB.prepare('UPDATE orders SET status=?,payment_id=? WHERE id=?').bind(p.status, String(p.id), order.id).run();
  // Tentativa rejeitada não encerra uma preferência. Reservas exigem conciliação antes de liberar.
 }
+async function applyOrder(env, remote, notificationId) {
+ const order = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(remote.external_reference || '').first();
+ if (!order) return;
+ if (!order.mp_order_id) fail(409, 'O pedido ainda está sendo vinculado.');
+ const expectedTest = env.MP_ENV === 'test';
+ if (remote.id !== notificationId || remote.id !== order.mp_order_id || remote.type !== 'online' ||
+     remote.currency !== 'BRL' || Number(remote.total_amount) !== order.amount_cents / 100 ||
+     /^ORDTST/i.test(remote.id) !== expectedTest) fail(400, 'Order não corresponde ao pedido.');
+
+ if (remote.status === 'processed' && remote.status_detail === 'accredited') {
+  const statements = [env.DB.prepare("UPDATE orders SET status='paid' WHERE id=? AND status='pending'").bind(order.id)];
+  for (let i = 1; i <= order.quantity; i++) {
+   statements.push(env.DB.prepare("INSERT OR IGNORE INTO tickets(code,order_id,ordinal) SELECT ?,id,? FROM orders WHERE id=? AND status='paid'").bind(crypto.randomUUID(), i, order.id));
+  }
+  await env.DB.batch(statements);
+ } else if (['refunded', 'charged_back'].includes(remote.status)) {
+  await env.DB.prepare("UPDATE orders SET status=? WHERE id=? AND status IN ('pending','paid')").bind(remote.status, order.id).run();
+ }
+}
 async function webhook(request, env) {
  assertDB(env); if (!await verifyWebhook(request, env.MP_WEBHOOK_SECRET)) fail(401, 'Assinatura inválida.');
- const d = await body(request); if (d.type !== 'payment') return json({ received: true });
+ const d = await body(request); if (d.type !== 'payment' && d.type !== 'order') return json({ received: true });
  const id = new URL(request.url).searchParams.get('data.id');
+ if (d.type === 'order') {
+  if (d.data?.id !== id || !/^ORD[A-Z0-9]+$/i.test(id || '')) fail(400, 'Identificador inválido.');
+  await applyOrder(env, await mp(env, `/v1/orders/${encodeURIComponent(id)}`), id);
+  return json({ received: true });
+ }
  if (String(d.data?.id) !== id || !/^\d+$/.test(id || '')) fail(400, 'Identificador inválido.');
  await applyPayment(env, await mp(env, `/v1/payments/${encodeURIComponent(id)}`)); return json({ received: true });
 }

@@ -7,20 +7,20 @@ test('fluxo completo: reserva, webhook, ingresso privado, check-in único e reem
  db.sqlite.exec("UPDATE events SET demo=0; UPDATE lots SET capacity=2 WHERE id='raiz';");
  const originalFetch=globalThis.fetch;let payment;
  globalThis.fetch=async(url,opts)=>{
-  if(String(url).endsWith('/checkout/preferences')){const p=JSON.parse(opts.body);assert.equal(p.items[0].unit_price,60);payment={id:12345,external_reference:p.external_reference,transaction_amount:120,currency_id:'BRL',live_mode:false,status:'approved'};return Response.json({id:'pref-1',init_point:'https://pay.example/live',sandbox_init_point:'https://pay.example/test'});}
-  if(String(url).includes('/v1/payments/'))return Response.json(payment);
+  if(String(url).endsWith('/v1/orders')){const p=JSON.parse(opts.body);assert.equal(p.items[0].unit_price,'60.00');assert.equal(p.total_amount,'120.00');payment={id:'ORDTST12345',type:'online',external_reference:p.external_reference,total_amount:'120.00',currency:'BRL',status:'processed',status_detail:'accredited'};return Response.json({id:payment.id,checkout_url:'https://www.mercadopago.com.br/checkout/test'});}
+  if(String(url).includes('/v1/orders/'))return Response.json(payment);
   throw new Error('Unexpected fetch '+url);
  };
  const request=(path,method='GET',data,headers={})=>new Request(env.APP_URL+path,{method,headers:{Origin:env.APP_URL,'Content-Type':'application/json',...headers},...(data?{body:JSON.stringify(data)}:{})});
  try{
   let response=await worker.fetch(request('/api/checkout','POST',{lotId:'raiz',quantity:2,name:'Pessoa Teste',email:'pessoa@example.com',price:1}),env);
-  assert.equal(response.status,201);const result=await response.json();assert.equal(result.checkout_url,'https://pay.example/test');
+  assert.equal(response.status,201);const result=await response.json();assert.equal(result.checkout_url,'https://www.mercadopago.com.br/checkout/test');
   const [id,token]=new URL(result.order_url).hash.slice(1).split('/');
   response=await worker.fetch(request('/api/orders/'+id),env);assert.equal(response.status,404);
   response=await worker.fetch(request('/api/events'),env);const events=await response.json();assert.equal(events.events[0].lots[0].remaining,0);assert.equal(events.events[0].lots[1].active,true);
   const headers={Authorization:'Bearer '+token};response=await worker.fetch(request('/api/orders/'+id,'GET',null,headers),env);assert.equal((await response.json()).tickets.length,0);
-  const ts='1742505638683',requestId='req-1',signature=await hmac(env.MP_WEBHOOK_SECRET,`id:12345;request-id:${requestId};ts:${ts};`);
-  const notify=()=>worker.fetch(request('/api/webhooks/mercadopago?data.id=12345','POST',{type:'payment',data:{id:12345}},{'x-signature':`ts=${ts},v1=${signature}`,'x-request-id':requestId}),env);
+  const ts='1742505638683',requestId='req-1',signature=await hmac(env.MP_WEBHOOK_SECRET,`id:ordtst12345;request-id:${requestId};ts:${ts};`);
+  const notify=()=>worker.fetch(request('/api/webhooks/mercadopago?data.id=ORDTST12345','POST',{type:'order',data:{id:'ORDTST12345'}},{'x-signature':`ts=${ts},v1=${signature}`,'x-request-id':requestId}),env);
   assert.equal((await notify()).status,200);assert.equal((await notify()).status,200);
   response=await worker.fetch(request('/api/orders/'+id,'GET',null,headers),env);const order=await response.json();assert.equal(order.status,'paid');assert.equal(order.tickets.length,2);
   response=await worker.fetch(request('/api/orders/'+id+'/qr/'+order.tickets[0].code,'GET',null,headers),env);assert.equal(response.status,200);assert.equal(response.headers.get('Content-Type'),'image/svg+xml');

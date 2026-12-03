@@ -171,6 +171,14 @@ async function adminAPI(request, env, url) {
   return checkout(request, env, true);
  }
  if (url.pathname === '/api/admin/logout' && request.method==='POST') return new Response('{}', { headers: { 'Set-Cookie': cookie('', request, 0), 'Content-Type': 'application/json','Cache-Control':'no-store' } });
+ if (url.pathname === '/api/admin/order-link' && request.method === 'POST') {
+  const { id } = await body(request);
+  if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/i.test(id)) fail(400, 'Pedido inválido.');
+  const order = await env.DB.prepare('SELECT id, access_token FROM orders WHERE id=?').bind(id).first();
+  if (!order) fail(404, 'Pedido não encontrado.');
+  const origin = env.APP_URL || url.origin;
+  return json({ order_url: `${origin}/pedido.html#${encodeURIComponent(order.id)}/${encodeURIComponent(order.access_token)}` });
+ }
  if (url.pathname === '/api/admin/overview' && request.method === 'GET') {
   const { results: orders } = await env.DB.prepare('SELECT o.id,o.buyer_name,o.buyer_email,o.quantity,o.amount_cents,o.status,o.created_at,l.name AS lot_name FROM orders o JOIN lots l ON l.id=o.lot_id ORDER BY o.created_at DESC LIMIT 100').all();
   const { results: lots } = await env.DB.prepare('SELECT * FROM lots ORDER BY position').all();

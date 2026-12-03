@@ -15,7 +15,18 @@ async function overview(){
    form.onsubmit=async e=>{e.preventDefault();button.disabled=true;try{await api('lot',{id:lot.id,price_cents:Math.round(Number(form.elements.price.value)*100),capacity:Number(form.elements.capacity.value),enabled:enabled.checked});message('Lote atualizado.');await overview();}catch(err){message(err.message,true);}finally{button.disabled=false;}};lots.append(form);
   }
   const orders=$('#admin-orders');orders.replaceChildren();const labels={pending:'Pendente',paid:'Pago',refunded:'Reembolsado',charged_back:'Contestado',cancelled:'Cancelado'};
-  for(const o of d.orders){const row=document.createElement('div');row.className='order-row';text(row,'strong',`${o.buyer_name} · ${labels[o.status]||o.status}`);text(row,'div',`${o.buyer_email} · ${o.quantity} ingresso(s) · ${o.lot_name} · ${money(o.amount_cents)}`);text(row,'small',`${o.created_at} UTC · ${o.id}`);orders.append(row);}
+  for(const o of d.orders){const row=document.createElement('div');row.className='order-row';text(row,'strong',`${o.buyer_name} · ${labels[o.status]||o.status}`);text(row,'div',`${o.buyer_email} · ${o.quantity} ingresso(s) · ${o.lot_name} · ${money(o.amount_cents)}`);text(row,'small',`${o.created_at} UTC · ${o.id}`);const button=text(row,'button','Recuperar link do pedido');
+   button.type='button';button.className='button dark';
+   button.onclick=async()=>{
+    button.disabled=true;
+    try{
+     const {order_url}=await api('order-link',{id:o.id});
+     const link=text(row,'a','Abrir página do comprador');
+     link.className='button';link.href=order_url;link.target='_blank';link.rel='noopener noreferrer';
+     button.remove();
+    }catch(error){message(error.message,true);button.disabled=false;}
+   };
+   orders.append(row);}
   $('#sales-summary').textContent=d.orders.length?`${d.orders.filter(o=>o.status==='paid').length} pedido(s) pago(s) nesta lista.`:'Nenhuma venda por enquanto.';
  }catch(e){if(e.status===401){$('#login').hidden=false;$('#dashboard').hidden=true;$('#logout').hidden=true;}else message(e.message,true);}
 }

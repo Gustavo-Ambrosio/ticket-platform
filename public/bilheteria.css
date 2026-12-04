@@ -1,0 +1,97 @@
+.storefront {
+  color-scheme: dark;
+  --paper: #111411;
+  --ink: #f5f1e8;
+  --muted: #b6bfb4;
+  --line: #364137;
+  --lime: #d0f579;
+  background: var(--paper);
+  color: var(--ink);
+}
+.storefront [hidden] { display: none !important; }
+.storefront :focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+.store-wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+.store-header, .store-footer { border-block-end: 1px solid var(--line); }
+.store-top, .store-footer .store-wrap { display: flex; align-items: center; gap: 20px; }
+.store-top { min-height: 74px; justify-content: space-between; }
+.store-brand { font: 800 22px/1 'Manrope', sans-serif; letter-spacing: -.045em; }
+.store-brand span { color: var(--lime); }
+.store-order { padding: 8px 14px; border: 1px solid var(--line); border-radius: 99px; font-size: 14px; }
+.store-order span { margin-inline-start: 5px; color: var(--lime); }
+.store-main { padding-block: 36px 64px; }
+.store-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(310px, 1fr);
+  grid-template-areas: "event tickets" "details tickets";
+  align-items: start;
+  gap: 30px;
+}
+.store-event { grid-area: event; position: relative; overflow: hidden; isolation: isolate; border: 1px solid var(--line); border-radius: 24px; background: #18251c; }
+.store-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #11181140, #101811 88%), url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80') center 40% / cover;
+}
+.store-event-copy { padding: clamp(24px, 4vw, 48px); padding-top: clamp(82px, 10vw, 150px); }
+.store-kicker { color: #ffbf78; font-size: .86rem; font-weight: 700; margin: 0 0 12px; }
+.store-event h1 { font-size: clamp(38px, 6vw, 82px); letter-spacing: -.07em; line-height: 1; margin: 0; overflow-wrap: anywhere; }
+#event-subtitle { color: var(--muted); margin-bottom: 24px; }
+.store-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-top: 1px solid #ffffff33; padding-top: 20px; }
+.store-meta span, .store-meta small, .store-mobile span { display: block; color: var(--muted); font-size: .84rem; }
+.store-meta strong { display: block; line-height: 1.4; }
+.storefront #ingressos {
+  grid-area: tickets;
+  position: sticky;
+  top: 18px;
+  margin: 0;
+  padding: 24px;
+  background: #1b211c;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  scroll-margin-top: 12px;
+}
+.storefront .ticket-heading h2 { margin: 0 0 16px; font-size: 28px; }
+.storefront .lots { display: grid; grid-template-columns: 1fr; gap: 7px; }
+.storefront .lot { display: grid; grid-template-columns: 1fr auto; justify-items: start; text-align: left; background: #222b23; color: var(--ink); border: 1px solid var(--line); padding: 10px 14px; border-radius: 12px; }
+.storefront .lot.selected { border-color: var(--lime); background: #293525; }
+.storefront .lot small { grid-column: 1 / -1; color: var(--muted); }
+.storefront .purchase-row { display: grid; grid-template-columns: auto 1fr; gap: 14px; }
+.storefront .purchase-row .button { grid-column: 1 / -1; width: 100%; }
+.storefront .total { justify-self: end; text-align: right; }
+.storefront .quantity { background: #121811; border-color: var(--line); }
+.storefront .quantity button { color: var(--ink); }
+.storefront .button.dark, .storefront .button.lime { background: var(--lime); color: #17220d; border-radius: 12px; }
+.storefront .button:hover:not(:disabled) { background: #e2ffaa; }
+.storefront .payment-note { margin: 10px 0 0; }
+.store-details { grid-area: details; display: grid; gap: 28px; }
+.store-details h2 { margin: 0 0 12px; font-size: clamp(23px, 3vw, 32px); }
+#event-description { white-space: pre-line; color: var(--muted); }
+.store-details details { padding: 13px 0; border-top: 1px solid var(--line); }
+.store-details summary { cursor: pointer; font-weight: 700; }
+.store-details details p { color: var(--muted); margin: 8px 0 0; }
+.store-footer { border-block-start: 1px solid var(--line); color: var(--muted); }
+.store-footer .store-wrap { padding-block: 22px; flex-wrap: wrap; }
+.store-footer span { margin-right: auto; color: #ff9e89; font-weight: 700; }
+.store-mobile { display: none; }
+.storefront dialog { background: #1b211c; color: var(--ink); border: 1px solid var(--line); border-radius: 20px; }
+.storefront dialog input, .storefront dialog .notice, .storefront dialog .close { background: #252e25; color: var(--ink); border-color: var(--line); }
+.storefront #order-link { display: block; margin: 14px 0; color: var(--lime); text-decoration: underline; }
+@media (max-width: 740px) {
+  .store-wrap { width: calc(100% - 28px); }
+  .store-top { min-height: 62px; }
+  .store-main { padding-block: 14px 36px; }
+  .store-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "event" "tickets" "details"; gap: 16px; }
+  .storefront #ingressos { position: static; padding: 18px; }
+  .store-footer .store-wrap { padding-bottom: 100px; }
+  .store-mobile { display: flex; position: fixed; inset: auto 0 0; align-items: center; justify-content: space-between; gap: 12px; background: #1b211c; border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 8; }
+  .store-mobile.purchase-visible { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .storefront .button, .storefront .lot { transition: background-color .18s ease, border-color .18s ease; }
+  .storefront dialog[open] { animation: store-dialog-in .2s ease-out; }
+  @keyframes store-dialog-in { from { opacity: 0; translate: 0 8px; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.storefront) { scroll-behavior: auto; }
+}

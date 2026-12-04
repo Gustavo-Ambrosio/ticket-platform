@@ -1,62 +1,23 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111411">
-  <meta name="description" content="Consulte os próximos eventos e compre ingressos da Green Culture.">
-  <title>Ingressos · Green Culture</title>
-  <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/bilheteria.css">
-  <script defer src="/bilheteria.js"></script>
-</head>
-<body class="storefront">
-  <a class="skip" href="#eventos">Ir para o evento</a>
-  <header class="store-header">
-    <div class="store-wrap store-top">
-      <a class="store-brand" href="/">Green <span>Culture</span></a>
-      <a class="store-order" href="/pedido">Meu pedido <span aria-hidden="true">↗</span></a>
-    </div>
-  </header>
-  <main class="store-wrap store-main" id="eventos">
-    <div class="store-grid">
-      <section class="store-event" aria-labelledby="event-title">
-        <div class="store-art" aria-hidden="true"></div>
-        <div class="store-event-copy">
-          <p class="store-kicker" id="event-status" role="status">Consultando evento…</p>
-          <h1 id="event-title">Ingressos</h1>
-          <p id="event-subtitle"></p>
-          <div class="store-meta" hidden id="event-meta">
-            <div><span>Data e horário</span><strong id="event-date"></strong></div>
-            <div><span>Local</span><strong id="event-city"></strong><small id="event-venue"></small></div>
-          </div>
-        </div>
-      </section>
-      <div class="ticket-box" id="ingressos"><div class="ticket-heading"><h2>Ingressos</h2></div><div id="lots" class="lots" aria-live="polite"><p>Carregando lotes…</p></div><div class="purchase-row"><div class="quantity"><button type="button" id="less" aria-label="Diminuir quantidade" disabled>−</button><output id="quantity" aria-label="Quantidade">1</output><button type="button" id="more" aria-label="Aumentar quantidade" disabled>+</button></div><div class="total"><small>Total</small><strong id="total" aria-live="polite">—</strong></div><button class="button dark" id="buy" type="button" disabled>Consultar ingressos</button></div><p class="payment-note" id="payment-note"></p></div>
-      <div class="store-details">
-        <section hidden id="event-details">
-          <h2>Sobre o evento</h2>
-          <p id="event-description"></p>
-          <div id="instagram-posts"></div>
-        </section>
-        <section aria-labelledby="faq-title" id="duvidas">
-          <h2 id="faq-title">Dúvidas sobre a compra</h2>
-          <details><summary>Preciso criar uma conta?</summary><p>Informe seu nome e e-mail para criar o pedido e siga para o Mercado Pago.</p></details>
-          <details><summary>Onde encontro meu ingresso?</summary><p>Guarde o link privado exibido antes do pagamento. Depois da aprovação, abra esse link para acessar e baixar os ingressos com QR Code.</p></details>
-          <details><summary>Posso comprar mais de um ingresso?</summary><p>Você pode comprar até seis por pedido, conforme a disponibilidade do lote. Cada ingresso tem um QR Code individual para a entrada.</p></details>
-        </section>
-      </div>
-    </div>
-  </main>
-  <footer class="store-footer">
-    <div class="store-wrap"><span>Green Culture</span><a href="/privacidade.html">Privacidade</a><a href="https://www.instagram.com/greenculture.prod/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div>
-  </footer>
-  <div class="store-mobile" id="mobile-buy" hidden>
-    <div><span>Total</span><strong id="mobile-price"></strong></div>
-    <a class="button lime" id="mobile-action" href="#ingressos">Ver ingressos</a>
-  </div>
-  <dialog id="checkout"><button class="close" data-close aria-label="Fechar">×</button><h2>Dados da compra</h2><p id="checkout-summary"></p><div id="demo-message" class="notice">As vendas ainda não estão abertas.</div><form id="checkout-form" hidden><label>Seu nome<input name="name" autocomplete="name" minlength="3" maxlength="120" required></label><label>Seu e-mail<input name="email" type="email" autocomplete="email" maxlength="200" required></label><p class="fine-print">Usaremos esses dados para identificar seu pedido. <a href="/privacidade.html" target="_blank">Entenda o uso dos dados.</a></p><p id="checkout-error" role="alert"></p><button class="button dark wide" type="submit" id="checkout-submit">Continuar no Mercado Pago</button></form><div id="order-created" hidden><div class="notice">Guarde este link privado: ele dá acesso aos seus ingressos. Não compartilhe.</div><a id="order-link">Acompanhar meu pedido</a><a id="payment-link" class="button dark wide">Ir ao pagamento</a></div></dialog>
-<dialog id="post-dialog"><button class="close" data-close aria-label="Fechar">×</button><h2>Publicação do evento</h2><iframe id="post-frame" title="Publicação do Instagram" loading="lazy" referrerpolicy="no-referrer"></iframe><a id="post-link" target="_blank" rel="noopener noreferrer">Abrir publicação no Instagram</a></dialog>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100e10"><meta name="description" content="Música, natureza e conexão. Conheça os encontros do Coletivo Green Culture e escolha seu próximo destino na pista."><title>Green Culture · Encontros que conectam</title><link rel="icon" href="/favicon.svg"><link rel="preconnect" href="https://images.unsplash.com"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/culture.css?v=pagina-completa"><script src="/app.js" defer></script><script src="/culture-motion.js" defer></script></head>
+<body><a class="skip" href="#eventos">Ir para os eventos</a>
+<header class="header"><a class="brand" href="/" aria-label="Green Culture, início"><span>green culture<small>PRODUTORA INDEPENDENTE</small></span></a><nav aria-label="Principal"><a href="#eventos">Eventos</a><a href="#coletivo">O coletivo</a><a href="#memorias">Edições</a></nav><a class="button small dark" href="#ingressos">Ver ingressos</a></header>
+<main>
+<section class="hero"><div class="hero-content"><p class="eyebrow">PRODUTORA INDEPENDENTE · FRANCISCO BELTRÃO / PR</p><h1>A pista é<br><em>da gente.</em></h1><p>Darkpsy, Forest, Hi-Tech e Psycore. Música, cenografia e arte na pista.</p><a class="button lime" href="#eventos">Eventos e ingressos</a></div><div class="hero-poster"><div class="poster-rings" aria-hidden="true"></div><div class="poster-name"><span>GREEN</span><span>CULTURE</span></div><span class="poster-caption">MÚSICA PSICODÉLICA · SUDOESTE DO PARANÁ</span></div></section>
+<section class="section event-section" id="eventos"><div class="section-heading"><div><span class="eyebrow muted">AGENDA</span><h2>Próximo <em>encontro</em></h2></div><span class="pill demo-pill">PRÉVIA · EVENTO DEMONSTRATIVO</span></div>
+<div class="event-layout"><article class="event-art"><div class="art-lines" aria-hidden="true"></div><span class="art-label">COLETIVO GREEN CULTURE APRESENTA</span><div class="art-title">ENCONTRO<br>NA <em>FLORESTA</em><span>✳</span></div><div class="art-footer"><span>13 FEV<br><b>2027</b></span><span>PSYTRANCE<br>NATUREZA & CONEXÃO</span></div><span class="photo-credit">Composição ilustrativa · não é anúncio de evento</span></article>
+<div class="event-info"><div class="event-meta"><span>13 FEV 2027</span><span>EDIÇÃO DEMONSTRATIVA</span></div><h3 id="event-title">Encontro na Floresta</h3><p class="event-subtitle" id="event-subtitle">Uma nova frequência. A mesma conexão.</p><p id="event-description">Um encontro entre música, natureza e pessoas. Uma jornada de psytrance para dançar, se conectar e viver a pista com o Coletivo Green Culture.</p><div class="details"><div><span>QUANDO</span><b id="event-date">13 de fevereiro de 2027 · 18h</b></div><div><span>ONDE</span><b id="event-city">Francisco Beltrão – PR</b><small id="event-venue">Local demonstrativo · a definir</small></div></div>
+<div class="ticket-box" id="ingressos"><div class="ticket-heading"><h4>Selecione o lote</h4><span>INGRESSOS POR LOTES</span></div><div id="lots" class="lots" aria-live="polite"><p>Carregando lotes…</p></div><div class="purchase-row"><div class="quantity"><button type="button" id="less" aria-label="Diminuir quantidade">−</button><output id="quantity" aria-label="Quantidade">1</output><button type="button" id="more" aria-label="Aumentar quantidade">+</button></div><div class="total"><small>Total</small><strong id="total">R$ 60,00</strong></div><button class="button dark" id="buy" type="button">Consultar ingressos</button></div><p class="payment-note" id="payment-note">Prévia da experiência · vendas ainda não abertas</p></div>
+<a class="instagram-link" href="https://www.instagram.com/greenculture.prod/" target="_blank" rel="noopener noreferrer">◎ Acompanhe os anúncios em @greenculture.prod</a></div></div></section>
+<section class="about" id="coletivo"><div><h2>Green Culture <em>Produtora</em></h2></div><div><p>Coletivo de Francisco Beltrão que reúne Darkpsy, Forest, Hi-Tech e Psycore com cenografia psicodélica e intervenções artísticas na pista.</p></div></section>
+<section class="section" id="memorias"><h2>Edições da <em>Green Culture</em></h2><div class="edition-grid"><article class="edition fractal"><h3>Fractal Noise</h3></article><article class="edition darkroom"><h3>Darkroom Halloween</h3></article><article class="edition pantanum"><h3>Dark Pantanum IV</h3></article><article class="edition mensagem"><h3>A Mensagem</h3></article></div><p><a class="instagram-link" href="https://www.instagram.com/greenculture.prod/" target="_blank" rel="noopener noreferrer">Ver registros e artes no Instagram</a></p></section>
+<section class="section"><div class="section-heading"><h2>Galeria</h2><div class="carousel-controls"><button id="previous-photo" aria-label="Fotos anteriores">‹</button><button id="next-photo" aria-label="Próximas fotos">›</button></div></div><div class="gallery" id="gallery"><button class="photo photo-one" data-photo="0"><span>O som encontra a natureza.</span></button><button class="photo photo-two" data-photo="1"><span>Gente na mesma frequência.</span></button><button class="photo photo-three" data-photo="2"><span>Conexões que ficam.</span></button></div><div class="gallery-caption"><span>Imagens ilustrativas.</span><a href="https://www.instagram.com/greenculture.prod/" target="_blank" rel="noopener noreferrer">Veja a Green Culture no Instagram ◎</a></div></section>
+<section class="section social-section"><div><span class="eyebrow muted">DA NOSSA REDE PARA A SUA PRÓXIMA HISTÓRIA</span><h2>A conexão <em>continua.</em></h2><p>Novidades, bastidores e os próximos encontros do coletivo.</p></div><div class="social-card"><span class="social-icon">◎</span><div><b>@greenculture.prod</b><p>Coletivo Green Culture</p></div><a class="button dark" href="https://www.instagram.com/greenculture.prod/" target="_blank" rel="noopener noreferrer">Abrir Instagram</a></div><div id="instagram-posts"></div></section>
+<section class="faq section"><span class="eyebrow muted">ANTES DE ENTRAR NA PISTA</span><h2>Sem complicação.</h2><details><summary>Como funciona a compra?</summary><p>Escolha o lote disponível e a quantidade. Quando as vendas estiverem abertas, informe nome e e-mail e conclua o pagamento no Mercado Pago. O ingresso fica disponível após confirmação do pagamento.</p></details><details><summary>Como recebo meu ingresso?</summary><p>Após o pagamento, volte à página do pedido para acompanhar a confirmação e acessar os ingressos com QR Code. Guarde o link privado do pedido exibido antes de seguir ao pagamento.</p></details><details><summary>Posso comprar mais de um ingresso?</summary><p>Sim, até seis por pedido, conforme disponibilidade. Cada ingresso tem um código individual, válido para uma entrada.</p></details><details><summary>Este evento já está à venda?</summary><p>Esta é uma demonstração da plataforma. Nome, data, imagens e valores são ilustrativos. Nenhuma venda está aberta para o evento demonstrativo.</p></details></section>
+</main><footer><a class="brand" href="/"><span>green culture<small>MÚSICA. NATUREZA. CONEXÃO.</small></span></a><span>Feito para viver junto.</span><a href="/privacidade.html">Privacidade</a><a href="https://www.instagram.com/greenculture.prod/" target="_blank" rel="noopener noreferrer">Instagram ◎</a></footer>
+<div class="mobile-buy"><span>Próximo encontro<strong id="mobile-price">A partir de R$ 60</strong></span><a class="button lime" href="#ingressos">Ver ingressos</a></div>
+<dialog id="checkout"><button class="close" data-close aria-label="Fechar">×</button><span class="eyebrow muted">SEU PRÓXIMO ENCONTRO</span><h2>Quase na pista.</h2><p id="checkout-summary"></p><div id="demo-message" class="notice">Esta é uma prévia. O evento é demonstrativo e não aceita pagamentos.</div><form id="checkout-form"><label>Seu nome<input name="name" autocomplete="name" minlength="3" maxlength="120" required></label><label>Seu e-mail<input name="email" type="email" autocomplete="email" maxlength="200" required></label><p class="fine-print">Usaremos esses dados para identificar seu pedido. <a href="/privacidade.html" target="_blank">Entenda o uso dos dados.</a></p><p id="checkout-error" role="alert"></p><button class="button dark wide" type="submit" id="checkout-submit">Continuar no Mercado Pago</button></form><div id="order-created" hidden><div class="notice">Guarde este link privado: ele dá acesso aos seus ingressos. Não compartilhe.</div><a id="order-link">Acompanhar meu pedido</a><a id="payment-link" class="button dark wide">Ir ao pagamento</a></div></dialog>
+<dialog id="photo-dialog"><button class="close" data-close aria-label="Fechar">×</button><img id="large-photo" alt="Imagem de referência da galeria"><p>Imagem ilustrativa · as memórias reais do coletivo serão adicionadas aqui.</p></dialog>
+<dialog id="post-dialog"><button class="close" data-close aria-label="Fechar">×</button><h2>Na nossa frequência</h2><iframe id="post-frame" title="Publicação do Instagram" loading="lazy" referrerpolicy="no-referrer"></iframe><a id="post-link" target="_blank" rel="noopener noreferrer">Abrir publicação no Instagram</a></dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>

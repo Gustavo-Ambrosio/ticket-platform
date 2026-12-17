@@ -157,17 +157,55 @@ dialog input, dialog textarea, dialog .close { background: #101913; color: var(-
   .purchase-row > .button { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-content, .hero-poster, .culture-enter { animation: culture-enter .48s ease-out both; }
-  .button, .edition, .lot, .carousel-controls button { transition: background-color .2s, border-color .2s, translate .2s; }
-  dialog[open] { animation: culture-enter .22s ease-out both; }
-  .poster-rings { animation: culture-rings 1.4s ease-out both; }
+  .hero-content > *, .culture-enter {
+    animation: culture-enter .66s cubic-bezier(.2,.75,.25,1) backwards;
+  }
+  .hero-content h1 { animation-delay: .09s; }
+  .hero-content p:not(.eyebrow) { animation-delay: .17s; }
+  .hero-content .button { animation-delay: .24s; }
+  .hero-poster { animation: culture-enter .85s .1s ease-out backwards; }
+  .edition:nth-child(2), .photo:nth-child(2) { animation-delay: .08s; }
+  .edition:nth-child(3) { animation-delay: .16s; }
+  .edition:nth-child(4) { animation-delay: .24s; }
+  .hero-poster::before {
+    content: "";
+    position: absolute;
+    inset: 10%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse, #c9f07850, transparent 70%);
+    animation: culture-halo 7s ease-in-out infinite alternate paused;
+  }
+  .poster-rings { animation: culture-rings 18s ease-in-out infinite alternate paused; }
+  .poster-logo { animation: culture-float 6s ease-in-out infinite alternate paused; }
+  .hero-poster.is-visible::before,
+  .hero-poster.is-visible .poster-rings,
+  .hero-poster.is-visible .poster-logo { animation-play-state: running; }
+  .button, .edition, .lot, .carousel-controls button {
+    transition: background-color .2s, border-color .2s, translate .2s;
+  }
+  .gallery .photo { transition: filter .3s, scale .3s; }
+  .gallery .photo span { transition: padding-bottom .3s; }
+  @media (hover: hover) {
+    .gallery .photo:hover { scale: .98; }
+    .gallery .photo:hover span { padding-bottom: 27px; }
+  }
+  #photo-dialog[open], #post-dialog[open] { animation: culture-enter .28s ease-out backwards; }
   @keyframes culture-enter {
-    from { opacity: .6; translate: 0 12px; }
+    from { opacity: .45; translate: 0 17px; }
     to { opacity: 1; translate: 0 0; }
   }
+  @keyframes culture-halo {
+    from { opacity: .25; scale: .9; }
+    to { opacity: .8; scale: 1.16; }
+  }
   @keyframes culture-rings {
-    from { transform: rotate(-35deg) scale(.93); }
-    to { transform: rotate(-24deg) scale(1); }
+    from { transform: rotate(-24deg) scale(1); }
+    to { transform: rotate(-13deg) scale(1.12); }
+  }
+  @keyframes culture-float {
+    from { translate: 0 4px; }
+    to { translate: 0 -7px; }
   }
 }
 @media (hover: hover) {

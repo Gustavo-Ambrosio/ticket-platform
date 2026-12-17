@@ -2,9 +2,8 @@ const $ = (s) => document.querySelector(s);
 const money = (c) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(c/100);
 let event, lots=[], selected, quantity=1, sales=false;
 const photos=[
- 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=85',
- 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1600&q=85',
- 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1600&q=85'
+ '/media/fractal-noise-01.webp',
+ '/media/fractal-noise-02.webp'
 ];
 function renderLots(){
  const container=$('#lots');container.replaceChildren();

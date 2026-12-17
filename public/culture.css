@@ -178,3 +178,24 @@ dialog input, dialog textarea, dialog .close { background: #101913; color: var(-
 @media (prefers-reduced-motion: reduce) {
   .button:hover, .edition:hover { translate: none; }
 }
+
+/* Green Culture artwork and event archive */
+.poster-logo {
+  display: block;
+  width: min(83%, 440px);
+  height: auto;
+  margin: 10px auto 35px;
+  mix-blend-mode: screen;
+}
+.gallery .photo { flex-basis: calc((100% - 14px) / 2); }
+.gallery .photo-one { background-image: url('/media/fractal-noise-01.webp'); }
+.gallery .photo-two { background-image: url('/media/fractal-noise-02.webp'); }
+#large-photo { object-fit: contain; }
+.gallery-caption { flex-wrap: wrap; }
+@media (min-width: 721px) {
+  .section-heading:has(+ .gallery) .carousel-controls { display: none; }
+}
+@media (max-width: 720px) {
+  .poster-logo { width: min(80%, 320px); }
+  .gallery .photo { flex-basis: 83%; }
+}

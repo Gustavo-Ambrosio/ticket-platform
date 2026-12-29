@@ -35,15 +35,15 @@ body { background: var(--paper); }
   min-height: 0;
   max-width: 1500px;
   margin: auto;
-  padding: clamp(24px, 4vw, 60px) 6%;
+  padding: clamp(18px, 3vw, 44px) 6% clamp(26px, 4vw, 58px);
   gap: clamp(24px, 5vw, 80px);
-  background: none;
+  background: radial-gradient(ellipse at 80% 36%, #1b332850, transparent 60%);
   color: var(--ink);
 }
 .hero-content { margin: 0; padding-block: clamp(14px, 4vw, 64px); }
 .hero h1 {
   margin: 12px 0 24px;
-  font-size: clamp(56px, 8.6vw, 132px);
+  font-size: clamp(54px, 7.2vw, 112px);
   line-height: .91;
   letter-spacing: -.08em;
   font-weight: 800;
@@ -56,7 +56,7 @@ body { background: var(--paper); }
   isolation: isolate;
   display: grid;
   place-items: center;
-  min-height: clamp(390px, 42vw, 580px);
+  min-height: clamp(330px, 36vw, 500px);
   overflow: hidden;
   border: 1px solid #576048;
   border-radius: 130px 20px 130px 20px;
@@ -71,13 +71,6 @@ body { background: var(--paper); }
   background: repeating-radial-gradient(ellipse at center, transparent 0 15px, #d2f77a40 16px 17px, transparent 18px 27px);
   mask-image: radial-gradient(ellipse, transparent 8%, #000 45%, transparent 70%);
 }
-.poster-name {
-  font: 500 clamp(42px, 6.2vw, 94px)/.9 Georgia, serif;
-  letter-spacing: -.07em;
-  text-shadow: 0 4px 30px #101e16;
-}
-.poster-name span { display: block; color: var(--coral); }
-.poster-name span + span { margin-top: 8px; color: var(--gold); }
 .poster-caption { position: absolute; bottom: 24px; padding: 0 15px; color: var(--lime); font-size: 10px; letter-spacing: .12em; }
 .section, .about { width: min(1310px, calc(100% - 12%)); margin-inline: auto; }
 .section { padding: clamp(42px, 7vw, 98px) 0; }
@@ -220,7 +213,7 @@ dialog input, dialog textarea, dialog .close { background: #101913; color: var(-
 /* Green Culture artwork and event archive */
 .poster-logo {
   display: block;
-  width: min(83%, 440px);
+  width: min(79%, 395px);
   height: auto;
   margin: 10px auto 35px;
   mix-blend-mode: screen;
@@ -236,4 +229,58 @@ dialog input, dialog textarea, dialog .close { background: #101913; color: var(-
 @media (max-width: 720px) {
   .poster-logo { width: min(80%, 320px); }
   .gallery .photo { flex-basis: 83%; }
+}
+
+/* Keep the event and purchase controls readable at narrow widths. */
+.hero-content .button::after { content: "↓"; margin-inline-start: .75em; }
+#ingressos { scroll-margin-block: 10px; }
+.event-layout { align-items: start; }
+.event-art { min-height: clamp(390px, 42vw, 540px); }
+.ticket-box {
+  padding: clamp(16px, 2.6vw, 30px);
+  background: linear-gradient(145deg, #203229, #17221c 72%);
+}
+.ticket-heading h4 { margin: 0; }
+.lot { overflow-wrap: anywhere; }
+.lot:disabled { opacity: .72; }
+.purchase-row .button { min-height: 44px; }
+#galeria { border-top: 1px solid var(--line); }
+
+@media (max-width: 720px) {
+  html { scroll-padding-top: 124px; }
+  .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    height: auto;
+    min-height: 104px;
+    gap: 4px 10px;
+    padding-block: 8px;
+  }
+  .header > .button { grid-column: 2; grid-row: 1; white-space: nowrap; }
+  .header nav {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .header nav a { display: flex; align-items: center; min-height: 38px; }
+  .hero { gap: 14px; }
+  .hero-content { padding-block: 8px; }
+  .hero h1 { font-size: clamp(46px, 11.5vw, 82px); }
+  .hero-poster { min-height: clamp(245px, 68vw, 330px); }
+  .poster-logo { width: min(74%, 275px); }
+  .poster-caption { bottom: 17px; }
+  .event-layout { gap: 18px; }
+  .event-art { min-height: 320px; }
+  .lot { text-align: left; }
+  .quantity button { width: 44px; min-height: 44px; }
+  .mobile-buy .button { min-height: 44px; }
+}
+
+@media (max-width: 380px) {
+  .lots { grid-template-columns: minmax(0, 1fr); }
+  .lot { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; }
+  .lot small { grid-column: 1 / -1; }
 }
